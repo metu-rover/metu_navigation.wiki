@@ -10,8 +10,9 @@ There are main ROS workspace and user workspaces. ROS workspace may only change 
 
 Example of ROS workspace could be
 
-`/opt/ros/melodic \
-/opt/ros/kinetic` \ \
+`/opt/ros/melodic` \
+`/opt/ros/kinetic` \
+\
 User workspaces are created by you and may contain your packages, launch files and etc.
 
 To create user workspace,
@@ -24,10 +25,12 @@ ROS can only work with one user-created workspace at a time so if you have multi
 
 Open terminal and enter:
 
-`gedit  ~/.bashrc ` \ \
+`gedit  ~/.bashrc ` \
+\
 Go to the bottom of the file and add the main directory of your workspace to with source keyword added in front of it s.a:
 
-`source  /home/rufat/workspaces/workspace_one/devel/setup.bash` \ \
+`source  /home/rufat/workspaces/workspace_one/devel/setup.bash` \
+\
 Voila
 
 The advantage of having multiple workspaces is that you can work on multiple projects at the same time without them interfering with each other.
