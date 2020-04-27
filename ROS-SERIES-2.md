@@ -1,6 +1,6 @@
 Apr 26, 2020
 
-Publisher and Subscriber: Part I
+### Publisher and Subscriber: Part I
 Nodes in ROS are executables that are supposed to process data. Nodes can exist by itself without exchanging data with the entire system but then it’s of no use. That’s where publishers and subscribers come into play. The publisher sends processed data from node to a common data pool called topic whereas Subscriber pulls that data out of it for its usage. A single node can have multiple subscribers and publishers just as a single package can contain multiple nodes or a single node.
 
 Packages are just a higher level of organization of multiple nodes. One can say that packages perform a task while nodes perform subtasks of that or as I said the entire package can consist of a single node too.
@@ -19,31 +19,31 @@ Now go inside src folder of your package folder (package_one) and create new cpp
 Here is the code :
 
 C++
-`// node_one.cpp`
-`#include "ros/ros.h"`
-`#include "std_msgs/String.h"`
-`#include <iostream>`
-`int main(int argc, char **argv)`
-`{`
-`ros::init(argc, argv, "node_one");`
-`ros::NodeHandle nh;`
-`ros::Publisher publisher = nh.advertise<std_msgs::String>("topic_one", 1000);`
-`ros::Rate loop_rate(5);`
+`// node_one.cpp`\
+`#include "ros/ros.h"`\
+`#include "std_msgs/String.h"`\
+`#include <iostream>`\
+`int main(int argc, char **argv)`\
+`{`\
+`ros::init(argc, argv, "node_one");`\
+`ros::NodeHandle nh;`\
+`ros::Publisher publisher = nh.advertise<std_msgs::String>("topic_one", 1000);`\
+`ros::Rate loop_rate(5);`\
+\
+`while (ros::ok())`\
+`{`\
+`std_msgs::String message;`\
+`std::string data = "This message has been sent from node_one using publisher" ;`\
+`message.data = data;`\
+`ROS_INFO("%s", message.data.c_str());`\
+`publisher.publish(message);`\
+`ros::spinOnce();`\
+`loop_rate.sleep();`\
+`}`\
+`return 0;`\
+`}`\
 
-`while (ros::ok())`
-`{`
-`std_msgs::String message;`
-`std::string data = "This message has been sent from node_one using publisher" ;`
-`message.data = data;`
-`ROS_INFO("%s", message.data.c_str());`
-`publisher.publish(message);`
-`ros::spinOnce();`
-`loop_rate.sleep();`
-`}`
-`return 0;`
-`}`
-
-In first two lines we have to include ROS itself,standart messages (std_msgs) library which ROS comes preinstalled and iostream for standart cpp library.
+In the first two lines, we have to include ROS itself, standard messages (std_msgs) library which ROS comes preinstalled and iostream for standart cpp library.
 
 Next four lines setup the node and topic it will publish data
 
