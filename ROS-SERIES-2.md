@@ -1,0 +1,111 @@
+Apr 26, 2020
+
+Publisher and Subscriber: Part I
+Nodes in ROS are executables that are supposed to process data. Nodes can exist by itself without exchanging data with the entire system but then it’s of no use. That’s where publishers and subscribers come into play. The publisher sends processed data from node to a common data pool called topic whereas Subscriber pulls that data out of it for its usage. A single node can have multiple subscribers and publishers just as a single package can contain multiple nodes or a single node.
+
+Packages are just a higher level of organization of multiple nodes. One can say that packages perform a task while nodes perform subtasks of that or as I said the entire package can consist of a single node too.
+
+Before creating a node we have to create a package within which node will reside. (each node must exist inside the package but a single package can have multiple nodes)
+
+Go to src folder inside your workspace
+
+Open a terminal and enter the following
+
+catkin_create_pkg package_one std_msgs rospy roscpp
+The last three statements are dependencies your package will depend on. As our code will use python,c++, and standard ROS messages we need them as our dependencies.
+
+Now go inside src folder of your package folder (package_one) and create new cpp file I will call it node_one.
+
+Here is the code :
+
+C++
+`// node_one.cpp`
+`#include "ros/ros.h"`
+`#include "std_msgs/String.h"`
+`#include <iostream>`
+`int main(int argc, char **argv)`
+`{`
+`ros::init(argc, argv, "node_one");`
+`ros::NodeHandle nh;`
+`ros::Publisher publisher = nh.advertise<std_msgs::String>("topic_one", 1000);`
+`ros::Rate loop_rate(5);`
+
+`while (ros::ok())`
+`{`
+`std_msgs::String message;`
+`std::string data = "This message has been sent from node_one using publisher" ;`
+`message.data = data;`
+`ROS_INFO("%s", message.data.c_str());`
+`publisher.publish(message);`
+`ros::spinOnce();`
+`loop_rate.sleep();`
+`}`
+`return 0;`
+`}`
+
+In first two lines we have to include ROS itself,standart messages (std_msgs) library which ROS comes preinstalled and iostream for standart cpp library.
+
+Next four lines setup the node and topic it will publish data
+
+ros::init --  gives the name for node
+ros::NodeHandle - actually here we initialize node and create handle to work on it
+ros::Publisher creates publisher object called publisher which will be used to publish our message to topic_one
+ros::Rate loop_rate() - sets up frequency in Hz for ros node update
+Code inside curlies will work until ros::ok() gives out false (that is roscore has been shut down).
+We create message object of type std_msgs::String and fill it with message which is called data 
+publisher.publish(message) will send that message  to the topic_one
+Next two lines are used to force ros update itself with frequency defined above.
+
+You can create multiple publishers within same node to publish to different topics.
+
+After we have written code we have to make sure that compiler compiles them.
+
+Go to Cmake file on package home directory and add these lines
+
+add_executable(doit src/node_one.cpp)
+target_link_libraries(doit ${catkin_LIBRARIES})
+You can call your that node file how you want I called it doit . We wont add add_dependency generate message as we have not added custom message type yet (as it is done in official ROS tutorial).
+
+After you havve done all go to anywhere inside workspace,open terminate and enter catkin build.
+
+After everything is done you can fire up terminal
+
+roscore  
+rosrun package_one doit #on new tab
+Python
+#!/usr/bin/env python
+import rospy
+from std_msgs.msg import String
+
+def publish():
+    publisher = rospy.Publisher('topic_one', String, queue_size=10)
+    rospy.init_node('node_one', anonymous=True)
+    rate = rospy.Rate(5) # 5hz
+    while not rospy.is_shutdown():
+        message= "This message has been sent to topic_one using node_one"
+	rospy.loginfo(message)
+        publisher.publish(message)
+        rate.sleep()
+
+if __name__ == '__main__':
+    try:
+        publish()
+    except rospy.ROSInterruptException:
+        pass
+Codes for python and C++ are quite similar though it is much easier and faster to write in python.
+
+First we create Publisher object using rospy.Publisher where we define topic name, message type and queue size.
+
+Just like ros::init here we also initialize node using rospy.Rate;
+
+Again while ros is running we create message and publish it using publisher we created.
+
+After you’ve done all above create directory generally called scripts inside package folder and save this file as node_one.py there. Then go to Cmake file on package directory (you can see how to create one on the top of the page) and add these lines:
+
+add_executable(doit src/node_one.py)
+target_link_libraries(doit ${catkin_LIBRARIES})
+And open terminal inside any folder within workspace and build workspace using catkin build. To run the package
+
+roscore
+rosrun package_one doit # on a new tab
+In the next tutorial I will show how to write subscriber and how it can work with publisher and how to write publisher and subscriber within same node
